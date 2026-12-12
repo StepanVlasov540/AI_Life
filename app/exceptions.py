@@ -1,0 +1,65 @@
+class TransactionNotFoundError(Exception):
+    def __init__(self, transaction_id: int):
+        self.transaction_id = transaction_id
+        super().__init__(
+            f"Transaction with id {transaction_id} not found"
+        )
+
+class UpdatedDataNotFoundError(Exception):
+    def __init__(self):
+        super().__init__(
+            f"No fields to update were provided"
+        )
+
+class UserNotFoundError(Exception):
+    def __init__(self, user_id: int):
+        self.user_id = user_id
+        super().__init__(
+            f"User with id {user_id} not found"
+        )
+
+class CategoryNotFoundError(Exception):
+    def __init__(self, category_id: int):
+        self.category_id = category_id
+        super().__init__(
+            f"Category with id {category_id} not found"
+        )
+
+class GoalNotFoundError(Exception):
+    def __init__(self, goal_id: int):
+        self.goal_id = goal_id
+        super().__init__(
+            f"Goal with id {goal_id} not found"
+        )
+
+class OllamaConnectionError(Exception):
+    def __init__(self):
+        super().__init__(
+            "Ollama not available"
+        )
+
+class OllamaResponseError(Exception):
+    def __init__(self):
+        super().__init__(
+            "Invalid ollama response "
+        )
+
+class OllamaModelNotFoundError(Exception):
+    def __init__(self):
+        super().__init__(
+            "Запрошенная модель не найдена в Ollama"
+        )
+
+class OllamaGenericAPIError(Exception):
+    def __init__(self, exc):
+        self.exc = exc
+        super().__init__(
+            f"Ошибка Ollama API: {exc.error}"
+        )
+
+class GoalAlreadyConfirmed(Exception):
+    def __init__(self, goal_id: int):
+        self.goal_id = goal_id
+        super().__init__(
+            f"Goal with id {goal_id} already confirmed"
+        )

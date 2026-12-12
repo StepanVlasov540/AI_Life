@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# Database and local data
+*.db
+*.sqlite3
+data/
+uploads/
+
+# Logs and coverage
+*.log
+.coverage
+htmlcov/
+
+# Local AI models
+*.gguf
+*.safetensors
+
+*.dump
+*.backup
