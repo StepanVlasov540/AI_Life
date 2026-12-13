@@ -1,3 +1,4 @@
+import asyncio
 import os
 
 from sqlalchemy import text
@@ -26,14 +27,20 @@ if DB_URL == TEST_DB_URL:
         "Test database must differ from production database"
     )
 
-
-async with test_engine.connect() as connection:
-    database_name = await connection.scalar(
-        text("SELECT current_database()")
-    )
+async def check_database():
+    async with test_engine.connect() as connection:
+        database_name = await connection.scalar(
+            text("SELECT current_database()")
+        )
 
     assert database_name == "ai_life_test"
+
 
 async def get_test_db():
     async with TestSessionLocal() as test_session:
         yield test_session
+
+if __name__ == "__main__":
+    result = (
+        asyncio.run(check_database()))
+    print(result)
