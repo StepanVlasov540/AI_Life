@@ -1,4 +1,6 @@
 from datetime import datetime, date
+
+from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import Date, false
 
 from decimal import Decimal
@@ -52,6 +54,7 @@ class User(Base):
         back_populates="user"
     )
     goals: Mapped[list["Goal"]] = relationship(back_populates="user")
+    chunks: Mapped[list["KnowledgeChunk"]] = relationship(back_populates="user")
 
 class Goal(Base):
     __tablename__ = "goals"
@@ -111,3 +114,16 @@ class TaskGoal(Base):
     )
 
     goal: Mapped["Goal"]  = relationship(back_populates="tasks")
+
+
+class KnowledgeChunk(Base):
+    __tablename__ = "knowledge_chunks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    content: Mapped[str] = mapped_column(nullable=False)
+    embedding: Mapped[list[float]] = mapped_column(VECTOR(768),nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+
+
+    user: Mapped["User"] = relationship(back_populates="chunks")
