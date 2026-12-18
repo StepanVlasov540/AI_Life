@@ -214,3 +214,26 @@ class KnowledgeChunksCreate(BaseModel):
 class KnowledgeChunksResponse(BaseModel):
     user_id: int
     chunks_created: int
+
+class KnowledgeChunksQuestionCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    user_id: int
+    question: str = Field(min_length=1)
+    top_k: int = Field(ge=1)
+
+class SourceChunkGenerate(BaseModel):
+    chunk_id: int
+    content: str
+    similarity: float
+
+class KnowledgeAiAnswer(BaseModel):
+    answer: str
+
+class KnowledgeMessageToAi(BaseModel):
+    question: str
+    sources: list[SourceChunkGenerate]
+
+class KnowledgeChunksQuestionResponse(BaseModel):
+    answer: str
+    sources: list[SourceChunkGenerate]

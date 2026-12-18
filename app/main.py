@@ -2,10 +2,11 @@ from fastapi import FastAPI
 
 from app.exception_handlers import transaction_not_found_handler, updated_data_not_found_handler, \
     user_not_found_handler, category_not_found_handler, goal_not_found_handler, ollama_connection_error, \
-    ollama_response_error, ollama_model_not_found_error, ollama_generic_api_error, goal_already_confirmed
+    ollama_response_error, ollama_model_not_found_error, ollama_generic_api_error, goal_already_confirmed, \
+    knowledge_source_not_found
 from app.exceptions import TransactionNotFoundError, UpdatedDataNotFoundError, UserNotFoundError, CategoryNotFoundError, \
     GoalNotFoundError, OllamaConnectionError, OllamaResponseError, OllamaModelNotFoundError, OllamaGenericAPIError, \
-    GoalAlreadyConfirmed
+    GoalAlreadyConfirmed, KnowledgeSourceNotFound
 from app.routers import reports, transactions, users, categories, ai_reports, goals, ai_goals, knowledges
 
 app = FastAPI()

@@ -51,10 +51,9 @@ class OllamaModelNotFoundError(Exception):
         )
 
 class OllamaGenericAPIError(Exception):
-    def __init__(self, exc):
-        self.exc = exc
+    def __init__(self):
         super().__init__(
-            f"Ошибка Ollama API: {exc.error}"
+            f"Ошибка Ollama API"
         )
 
 class GoalAlreadyConfirmed(Exception):
