@@ -204,3 +204,13 @@ class ResponseSubtaskById(BaseModel):
 
     title: str
     description: str
+
+class KnowledgeChunksCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    user_id: int
+    content: str = Field(min_length=1)
+
+class KnowledgeChunksResponse(BaseModel):
+    user_id: int
+    chunks_created: int

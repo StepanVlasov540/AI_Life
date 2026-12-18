@@ -6,7 +6,7 @@ from app.exception_handlers import transaction_not_found_handler, updated_data_n
 from app.exceptions import TransactionNotFoundError, UpdatedDataNotFoundError, UserNotFoundError, CategoryNotFoundError, \
     GoalNotFoundError, OllamaConnectionError, OllamaResponseError, OllamaModelNotFoundError, OllamaGenericAPIError, \
     GoalAlreadyConfirmed
-from app.routers import reports, transactions, users, categories, ai_reports, goals, ai_goals
+from app.routers import reports, transactions, users, categories, ai_reports, goals, ai_goals, knowledges
 
 app = FastAPI()
 
@@ -17,7 +17,7 @@ app.include_router(categories.category)
 app.include_router(ai_reports.ai_report)
 app.include_router(goals.goal)
 app.include_router(ai_goals.ai_goal)
-
+app.include_router(knowledges.knowledge)
 
 
 app.add_exception_handler(

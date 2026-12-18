@@ -16,7 +16,3 @@ def split_text( text: str, chunk_size: int, overlap: int,) -> list[str]:
         start_pos += chunk_size - overlap
 
     return chunks
-
-text = ""
-
-print(split_text(text=text, chunk_size=2, overlap=1))

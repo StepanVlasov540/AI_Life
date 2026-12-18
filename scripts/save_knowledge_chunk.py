@@ -44,5 +44,6 @@ async def main():
         await save_knowledge(text, embedding, user_id=1)
 
 
+
 if __name__ == "__main__":
     asyncio.run(main())
