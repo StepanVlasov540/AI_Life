@@ -17,3 +17,6 @@ async def get_all_users(session: AsyncSession) -> Sequence[User]:
     )
 
     return result.scalars().all()
+
+async def add_user_to_session(user: User, session: AsyncSession):
+    session.add(user)

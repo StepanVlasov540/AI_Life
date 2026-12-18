@@ -11,6 +11,9 @@ class CategoryResponse(BaseModel):
     id: int
     name: str
 
+class UserCreate(BaseModel):
+    username: str
+    password: str
 
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
