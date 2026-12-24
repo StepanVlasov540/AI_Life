@@ -1,7 +1,7 @@
 from datetime import datetime, date
 
 from pgvector.sqlalchemy import VECTOR
-from sqlalchemy import Date, false
+from sqlalchemy import Date, false, UniqueConstraint, Text, String
 
 from decimal import Decimal
 from sqlalchemy import Numeric, ForeignKey, CheckConstraint, DateTime, func
@@ -54,7 +54,7 @@ class User(Base):
         back_populates="user"
     )
     goals: Mapped[list["Goal"]] = relationship(back_populates="user")
-    chunks: Mapped[list["KnowledgeChunk"]] = relationship(back_populates="user")
+    knowledge_documents : Mapped[list["KnowledgeDocument"]] = relationship(back_populates="user")
 
 class Goal(Base):
     __tablename__ = "goals"
@@ -123,7 +123,28 @@ class KnowledgeChunk(Base):
 
     content: Mapped[str] = mapped_column(nullable=False)
     embedding: Mapped[list[float]] = mapped_column(VECTOR(768),nullable=False)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    document_id: Mapped[int] = mapped_column(ForeignKey("knowledge_documents.id"))
+    position: Mapped[int] = mapped_column(nullable=False)
 
+    document: Mapped["KnowledgeDocument"] = relationship(back_populates="chunks")
 
-    user: Mapped["User"] = relationship(back_populates="chunks")
+class KnowledgeDocument(Base):
+    __tablename__ = "knowledge_documents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    title: Mapped[str] = mapped_column(nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    user: Mapped["User"] = relationship(back_populates="knowledge_documents")
+    chunks: Mapped[list["KnowledgeChunk"]] = relationship(back_populates="document")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "content_hash",
+            name="uq_knowledge_document_user_hash"
+        ),
+    )

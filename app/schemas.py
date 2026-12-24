@@ -205,14 +205,17 @@ class ResponseSubtaskById(BaseModel):
     title: str
     description: str
 
-class KnowledgeChunksCreate(BaseModel):
+class KnowledgeDocumentCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     user_id: int
+    title: str = Field(min_length=1)
     content: str = Field(min_length=1)
 
-class KnowledgeChunksResponse(BaseModel):
+class KnowledgeDocumentResponse(BaseModel):
+    document_id: int
     user_id: int
+    title: str
     chunks_created: int
 
 class KnowledgeChunksQuestionCreate(BaseModel):
@@ -224,6 +227,8 @@ class KnowledgeChunksQuestionCreate(BaseModel):
 
 class SourceChunkGenerate(BaseModel):
     chunk_id: int
+    document_id: int
+    document_title: str
     content: str
     similarity: float
 

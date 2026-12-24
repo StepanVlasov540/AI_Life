@@ -62,3 +62,16 @@ class GoalAlreadyConfirmed(Exception):
         super().__init__(
             f"Goal with id {goal_id} already confirmed"
         )
+
+class KnowledgeDocumentAlreadyExists(Exception):
+    def __init__(self):
+        super().__init__(
+            f"Document with this content already exists"
+        )
+
+class KnowledgeDocumentNotFoundError(Exception):
+    def __init__(self, user_id: int ):
+        self.user_id = user_id
+        super().__init__(
+            f"User document with user {user_id}"
+        )
