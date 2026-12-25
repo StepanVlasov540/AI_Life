@@ -75,3 +75,35 @@ class KnowledgeDocumentNotFoundError(Exception):
         super().__init__(
             f"User document with user {user_id}"
         )
+
+class PdfInvalidError(Exception):
+    def __init__(self):
+        super().__init__(
+            "Can't open the file"
+        )
+
+
+class PDFEmptyError(Exception):
+    def __init__(self):
+        super().__init__(
+            "Empty PDF"
+        )
+
+class UnsupportedFileTypeError(Exception):
+    def __init__(self):
+        super().__init__(
+            "Unsupported Type of file"
+        )
+
+class FileTooLargeError(Exception):
+    def __init__(self, file_size: int):
+        self.file_size = file_size
+        super().__init__(
+            f"File is large then {file_size}"
+        )
+
+class EmptyTitleError(Exception):
+    def __init__(self):
+        super().__init__(
+            f"Title pdf is empty"
+        )

@@ -23,3 +23,9 @@ ollama_generic_api_error = create_exception_handler(502)
 
 knowledge_document_not_found_handler = create_exception_handler(404)
 knowledge_document_already_exists_handler = create_exception_handler(409)
+
+pdf_invalid_error = create_exception_handler(422)
+pdf_empty_error = create_exception_handler(422)
+unsupported_type_error = create_exception_handler(415)
+file_too_large_error = create_exception_handler(413)
+empty_title_error = create_exception_handler(422)
