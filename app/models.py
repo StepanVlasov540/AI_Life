@@ -131,6 +131,16 @@ class KnowledgeChunk(Base):
 class KnowledgeDocument(Base):
     __tablename__ = "knowledge_documents"
 
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "content_hash",
+            name="uq_knowledge_document_user_hash"
+        ),
+
+        CheckConstraint("status IN  ('pending', 'processing', 'ready', 'failed')", name="statu_type_check")
+    )
+
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     title: Mapped[str] = mapped_column(nullable=False)
@@ -138,13 +148,9 @@ class KnowledgeDocument(Base):
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    status: Mapped[str] = mapped_column(nullable=False, server_default="ready")
+    error_message: Mapped[str | None] = mapped_column()
+
     user: Mapped["User"] = relationship(back_populates="knowledge_documents")
     chunks: Mapped[list["KnowledgeChunk"]] = relationship(back_populates="document")
 
-    __table_args__ = (
-        UniqueConstraint(
-            "user_id",
-            "content_hash",
-            name="uq_knowledge_document_user_hash"
-        ),
-    )

@@ -1,5 +1,5 @@
+import asyncio
 import hashlib
-from typing import Sequence
 
 import httpx
 from ollama import AsyncClient, ResponseError
@@ -8,45 +8,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sqlalchemy.exc import IntegrityError
 
-from app.exceptions import OllamaConnectionError, OllamaModelNotFoundError, OllamaGenericAPIError, OllamaResponseError, KnowledgeDocumentAlreadyExists
-from app.models import KnowledgeDocument, KnowledgeChunk
-from app.repositories.knowledge_repository import create_knowledge_chunks_repository, add_document_to_session, \
+from kombu.exceptions import OperationalError as BrokerOperationalError
+
+from app.exceptions import OllamaConnectionError, OllamaModelNotFoundError, OllamaGenericAPIError, OllamaResponseError, \
+    KnowledgeDocumentAlreadyExists, TaskBrokerUnavailableError
+from app.models import KnowledgeDocument
+from app.repositories.knowledge_repository import add_document_to_session, \
     get_knowledge_documents_user_id, get_knowledge_documents_by_hash, get_chunks_by_user_id
 from app.schemas import KnowledgeDocumentResponse, SourceChunkGenerate, KnowledgeChunksQuestionResponse, \
     KnowledgeMessageToAi, KnowledgeAiAnswer
-from app.services.chunking_service import split_text
+from app.services.knowledge_processing_service import get_knowledge_document_by_document_id
 from app.services.user_service import get_user_by_id
-
-
-async def get_chunks_with_embeddings(text: str) -> list[tuple[str, Sequence[float]]]:
-
-    chunks = split_text(text=text, chunk_size=400, overlap=100)
-    client = AsyncClient(host="http://localhost:11434")
-
-    try:
-        response = await client.embed(
-            model="embeddinggemma-2:270m",
-            input=chunks
-        )
-    except (httpx.TimeoutException, ConnectionError) as exc:
-        raise OllamaConnectionError from exc
-
-
-    except ResponseError as exc:
-        if exc.status_code == 404:
-            raise OllamaModelNotFoundError from exc
-        else:
-            raise OllamaGenericAPIError() from exc
-
-    except ValidationError as exc:
-        raise OllamaResponseError from exc
-
-    return list(zip(chunks, response.embeddings, strict=True))
+from app.tasks import process_knowledge_document_task
 
 
 async def get_knowledge_document_by_user_id(user_id: int, session: AsyncSession):
     return await get_knowledge_documents_user_id(user_id = user_id, session = session)
-
 
 async def create_knowledge_documents(user_id:int, title:str, content: str, session: AsyncSession) -> KnowledgeDocumentResponse:
     user = await get_user_by_id(user_id=user_id, session=session)
@@ -65,36 +42,15 @@ async def create_knowledge_documents(user_id:int, title:str, content: str, sessi
             user_id = user.id,
             title = title,
             content = content,
-            content_hash = text_hash
+            content_hash = text_hash,
+            status = "pending"
         )
 
         await add_document_to_session(document=new_document, session=session)
         await session.flush()
 
-        list_chunks = await get_chunks_with_embeddings(content)
-
         document_id = new_document.id
-
-        knowledge_chunks = [
-            KnowledgeChunk(
-                content=content_chunk,
-                embedding=embedding_chunk,
-                document_id=document_id,
-                position=position
-            )
-            for position, (content_chunk, embedding_chunk) in enumerate(list_chunks)
-        ]
-
-        await create_knowledge_chunks_repository(knowledge_chunks=knowledge_chunks, session=session)
-
         await session.commit()
-
-        return KnowledgeDocumentResponse(
-            document_id=document_id,
-            user_id=user_id,
-            title=title,
-            chunks_created=len(knowledge_chunks)
-        )
 
     except IntegrityError as exc:
         await session.rollback()
@@ -111,6 +67,29 @@ async def create_knowledge_documents(user_id:int, title:str, content: str, sessi
             raise KnowledgeDocumentAlreadyExists() from exc
 
         raise
+    try:
+        task_result = await asyncio.to_thread(process_knowledge_document_task.delay, document_id)
+
+    except BrokerOperationalError as exc:
+        document = await get_knowledge_document_by_document_id(doc_id=document_id, session= session)
+
+        if document.status == "pending":
+            document.status = "failed"
+
+            document.error_message = f"{type(exc).__name__}: {exc}"
+
+            await session.commit()
+
+        raise TaskBrokerUnavailableError from exc
+
+    return KnowledgeDocumentResponse(
+            document_id=document_id,
+            user_id=user_id,
+            title=title,
+            status="pending",
+            task_id=task_result.id
+        )
+
 
 async def get_answer_by_knowledge_chunks(user_id: int,  question: str, top_k: int, session: AsyncSession):
     user = await get_user_by_id(user_id= user_id, session= session)

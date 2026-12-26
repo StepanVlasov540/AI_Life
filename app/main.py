@@ -4,11 +4,13 @@ from app.exception_handlers import transaction_not_found_handler, updated_data_n
     user_not_found_handler, category_not_found_handler, goal_not_found_handler, ollama_connection_error, \
     ollama_response_error, ollama_model_not_found_error, ollama_generic_api_error, goal_already_confirmed, \
     knowledge_document_not_found_handler, knowledge_document_already_exists_handler, pdf_invalid_error, pdf_empty_error, \
-    unsupported_type_error, file_too_large_error, empty_title_error
+    unsupported_type_error, file_too_large_error, empty_title_error, knowledge_document_not_found_by_id_handler, \
+    task_broker_unavailable_error
 from app.exceptions import TransactionNotFoundError, UpdatedDataNotFoundError, UserNotFoundError, CategoryNotFoundError, \
     GoalNotFoundError, OllamaConnectionError, OllamaResponseError, OllamaModelNotFoundError, OllamaGenericAPIError, \
     GoalAlreadyConfirmed, KnowledgeDocumentNotFoundError, KnowledgeDocumentAlreadyExists, PdfInvalidError, \
-    PDFEmptyError, UnsupportedFileTypeError, FileTooLargeError, EmptyTitleError
+    PDFEmptyError, UnsupportedFileTypeError, FileTooLargeError, EmptyTitleError, KnowledgeDocumentNotFoundErrorDocId, \
+    TaskBrokerUnavailableError
 from app.routers import reports, transactions, users, categories, ai_reports, goals, ai_goals, knowledges
 
 app = FastAPI()
@@ -79,6 +81,11 @@ app.add_exception_handler(
 )
 
 app.add_exception_handler(
+    KnowledgeDocumentNotFoundErrorDocId,
+    knowledge_document_not_found_by_id_handler
+)
+
+app.add_exception_handler(
     KnowledgeDocumentAlreadyExists,
     knowledge_document_already_exists_handler
 )
@@ -106,4 +113,9 @@ app.add_exception_handler(
 app.add_exception_handler(
     EmptyTitleError,
     empty_title_error
+)
+
+app.add_exception_handler(
+    TaskBrokerUnavailableError,
+    task_broker_unavailable_error
 )

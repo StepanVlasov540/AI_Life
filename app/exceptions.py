@@ -76,6 +76,13 @@ class KnowledgeDocumentNotFoundError(Exception):
             f"User document with user {user_id}"
         )
 
+class KnowledgeDocumentNotFoundErrorDocId(Exception):
+    def __init__(self, doc_id: int ):
+        self.doc_id = doc_id
+        super().__init__(
+            f"User document with user {doc_id}"
+        )
+
 class PdfInvalidError(Exception):
     def __init__(self):
         super().__init__(
@@ -106,4 +113,10 @@ class EmptyTitleError(Exception):
     def __init__(self):
         super().__init__(
             f"Title pdf is empty"
+        )
+
+class TaskBrokerUnavailableError(Exception):
+    def __init__(self):
+        super().__init__(
+            f"Task broker unavailable"
         )

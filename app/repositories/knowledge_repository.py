@@ -20,7 +20,10 @@ async def get_chunks_by_user_id(
     chunks = await session.execute(
         select(KnowledgeChunk, distance.label("distance"), KnowledgeDocument.id, KnowledgeDocument.title)
         .join(KnowledgeDocument, KnowledgeChunk.document_id == KnowledgeDocument.id)
-        .where(KnowledgeDocument.user_id == user_id)
+        .where(
+            KnowledgeDocument.user_id == user_id,
+            KnowledgeDocument.status == "ready"
+        )
         .order_by(distance)
         .limit(top_k)
     )
@@ -40,6 +43,11 @@ async def get_knowledge_documents_by_hash(user_id: int, content_hash:str ,sessio
     )
 
     return result.scalar_one_or_none()
+
+async def get_knowledge_documents_by_id(doc_id: int ,session: AsyncSession):
+    result = await session.get(KnowledgeDocument, doc_id)
+
+    return result
 
 async def add_document_to_session(document: KnowledgeDocument, session: AsyncSession):
     session.add(document)

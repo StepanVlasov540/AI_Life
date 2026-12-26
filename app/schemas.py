@@ -216,7 +216,8 @@ class KnowledgeDocumentResponse(BaseModel):
     document_id: int
     user_id: int
     title: str
-    chunks_created: int
+    status: Literal["pending", "processing", "ready", "failed"]
+    task_id: str
 
 class KnowledgeChunksQuestionCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
